@@ -11,7 +11,8 @@ After=postgresql.service
 {% endif %}
 
 [Service]
-Type=simple
+Type=notify
+NotifyAccess=main
 User=git
 Group=git
 WorkingDirectory=/var/lib/forgejo
@@ -21,7 +22,7 @@ Environment=FORGEJO_WORK_DIR=/var/lib/forgejo
 ExecStart=/usr/local/bin/forgejo web --config /etc/forgejo/app.ini
 Restart=on-failure
 RestartSec=2s
-TimeoutStartSec=90
+TimeoutStartSec={{ forgejo_timeout_start_sec | int }}s
 TimeoutStopSec=30
 RuntimeDirectory=forgejo
 RuntimeDirectoryMode=0750

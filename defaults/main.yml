@@ -6,6 +6,9 @@
 forgejo_version: latest
 # forgejo_version: '17.0.1'
 
+# Maximum startup time in seconds, including database migrations.
+forgejo_timeout_start_sec: 1800
+
 # Database backend; MySQL also covers MariaDB.
 # Choices: postgres, mysql, sqlite3.
 forgejo_database_type: postgres

@@ -11,6 +11,13 @@
       - forgejo_version == 'latest' or forgejo_version is match('^[0-9]+\.[0-9]+\.[0-9]+\Z')
     quiet: true
 
+- name: assert | Validate the service startup timeout
+  ansible.builtin.assert:
+    that:
+      - forgejo_timeout_start_sec | int > 0
+    fail_msg: forgejo_timeout_start_sec must be a positive number of seconds.
+    quiet: true
+
 - name: FORGEJO | Validate section structure
   ansible.builtin.assert:
     that:

@@ -14,7 +14,7 @@
         path: /run/forgejo/forgejo.sock
       register: __forgejo_socket
 
-    - name: FORGEJO | Wait for a healthy application
+    - name: Query the application after startup
       become: true
       become_user: root
       ansible.builtin.uri:
@@ -22,9 +22,6 @@
         unix_socket: "{{ '/run/forgejo/forgejo.sock' if __forgejo_socket.stat.exists else omit }}"
         timeout: 5
       register: __forgejo_health
-      until: __forgejo_health.status == 200
-      retries: 60
-      delay: 3
 
     - name: FORGEJO | Inspect managed paths
       become: true
@@ -41,8 +38,13 @@
         loop_var: __forgejo_path
       register: __forgejo_paths
 
-    - name: FORGEJO | Read service state
-      ansible.builtin.service_facts:
+    - name: Inspect Forgejo service state
+      ansible.builtin.systemd_service:
+        name: forgejo.service
+        enabled: true
+        state: started
+      check_mode: true
+      register: __forgejo_service
 
     - name: FORGEJO | Check the selected release and permissions
       ansible.builtin.assert:
@@ -56,8 +58,11 @@
           - __forgejo_paths.results[3].stat.pw_name == 'git'
           - __forgejo_paths.results[4].stat.pw_name == 'git'
           - __forgejo_paths.results[4].stat.mode == '0600'
-          - ansible_facts.services['forgejo.service'].state == 'running'
-          - ansible_facts.services['forgejo.service'].status == 'enabled'
+          - __forgejo_service is not changed
+          - __forgejo_service.status.Type == 'notify'
+          - __forgejo_service.status.NotifyAccess == 'main'
+          - __forgejo_service.status.ActiveState == 'active'
+          - __forgejo_service.status.SubState == 'running'
         quiet: true
 
     - name: FORGEJO | Inspect the SQLite database

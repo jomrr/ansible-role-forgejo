@@ -11,6 +11,11 @@ argument_specs:
         description: Stable major.minor.patch release or latest, resolved on each run; old
           binaries are retained.
         default: latest
+      forgejo_timeout_start_sec:
+        type: int
+        description: Maximum time in seconds for Forgejo to report readiness, including
+          database migrations. Must be positive.
+        default: 1800
       forgejo_database_type:
         type: str
         description: Database backend; mysql supports both MySQL and MariaDB, sqlite3 uses

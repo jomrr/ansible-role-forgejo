@@ -75,6 +75,19 @@ Default:
 forgejo_version: latest
 ```
 
+### `forgejo_timeout_start_sec`
+
+Type: `int`. Required: `false`.
+
+Maximum time in seconds for Forgejo to report readiness, including database
+migrations. Must be positive.
+
+Default:
+
+```yaml
+forgejo_timeout_start_sec: 1800
+```
+
 ### `forgejo_database_type`
 
 Type: `str`. Required: `false`.
@@ -291,7 +304,13 @@ resolution performs a read-only API request.
 ## Service Behavior
 
 Binary, identity and configuration changes restart Forgejo. Unit changes reload
-systemd first. Every run restores a stopped or disabled service.
+systemd first. Every run restores a stopped or disabled service. With
+Type=notify and NotifyAccess=main, systemd waits for Forgejo's main process to
+signal READY=1 after opening its listeners. The restart handler and synchronous
+systemctl restarts during updates wait for this signal. Units ordered
+After=forgejo.service wait for the startup job when both units start together.
+Set forgejo_timeout_start_sec to allow time for database migrations before the
+listener opens (default 1800 seconds, or 30 minutes).
 
 ## Security Notes
 
